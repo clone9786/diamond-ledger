@@ -7,6 +7,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 concurrency:
   group: diamond-ledger-publish
   cancel-in-progress: false
@@ -63,3 +64,15 @@ jobs:
             git commit -m "Record daily data publication"
             git push
           fi
+  # GitHub throttles cron on small repos (it was firing ~once a day). Each run queues the
+  # next one ~25 minutes later; the concurrency group drops duplicates, the cron above
+  # restarts the chain if it ever breaks.
+  next:
+    needs: publish
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: sleep 1500 && gh workflow run refresh.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
