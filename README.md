@@ -1,6 +1,6 @@
 # Diamond Ledger
 
-A personal sports research viewer for five leagues — **MLB, NFL, NBA, NHL and college football** — with a **Parlay Lab** for exploring hypothetical multi-leg tickets.
+A personal sports research viewer for six sports — **MLB, NFL, NBA, NHL, college football and college basketball** — with a **Parlay Lab** for exploring hypothetical multi-leg tickets.
 
 **▶ Live site: https://clone9786.github.io/diamond-ledger/**
 
@@ -12,14 +12,16 @@ Diamond Ledger gathers each day's games, model forecasts and reported prices int
 
 ## How to use it
 
-1. Open the live site. The **home page** shows today's slate across all five sports — click any matchup to inspect its forecast and the reported market.
+1. Open the live site. The **home page** shows today's slate across every sport — click any matchup to inspect its forecast and the reported market.
 2. Use the search box, sport filters and sort options to find games.
-3. Open **Parlay Lab** from the top navigation to build a hypothetical ticket: choose a sport, number of legs, and how to rank candidates, and the lab estimates a hit chance and payout for each combination. "Full-hit chance" means every leg wins; payouts and returns shown are illustrative only.
+3. The navigation also has **Prices** (every priced selection across sports), **Pick record** (how past picks did), **Team stats**, **Teasers** and **Playoffs**.
+4. Open **Parlay Lab** from the top navigation to build a hypothetical ticket: choose a sport, number of legs, and how to rank candidates, and the lab estimates a hit chance and payout for each combination. "Full-hit chance" means every leg wins; payouts and returns shown are illustrative only.
 
 The published site is read-only — the "Update" and "Refresh" buttons simply load the latest published data. Timestamps throughout show how fresh the data is. Scheduled updates run roughly every 30 minutes and can occasionally be delayed.
 
 ## Notes
 
-- The forecasting and calculation code lives in a separate private repository; this repo holds the public viewer and the scheduled publishing workflow. All five sports update independently of any owner machine.
-- This is a personal trial, not a commercial hosting deployment. The static site collects no usage analytics and exposes no owner dashboard.
+- The forecasting and calculation code lives in a separate private repository; this repo holds the scheduled publishing workflow (`.github/workflows/refresh.yml`), which rebuilds and deploys the whole site from that code on every run. All sports update independently of any owner machine.
+- `preview/` is a static snapshot of the viewer from October 2026. It is not what the live site serves.
+- This is a personal trial, not a commercial hosting deployment. The site exposes no owner dashboard. It sends anonymous, aggregate usage events (which page and features are used, phone/tablet/desktop, time active) to a private collector, with no cookies or identifiers, and sends nothing when the browser's Do Not Track or Global Privacy Control setting is on.
 - No license to reuse the code or published material is granted.
