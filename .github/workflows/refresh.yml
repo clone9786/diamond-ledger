@@ -44,6 +44,18 @@ jobs:
           path: engine/data/research/*/runtime/*.joblib
           key: engine-models-${{ github.run_id }}
           restore-keys: engine-models-
+      # The engine commits web/data to Git only every few hours; between those
+      # commits the newest copy travels in an Actions cache keyed by the engine
+      # commit it belongs to. A miss (someone pushed in between) falls back to the
+      # copy in Git, which is at most about 3 hours old.
+      - name: Note the engine commit
+        id: engine_head
+        run: echo "sha=$(git -C engine rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Restore the published data
+        uses: actions/cache/restore@v4
+        with:
+          path: engine/web/data
+          key: engine-web-data-${{ steps.engine_head.outputs.sha }}
       - name: Compute and prepare the public data
         id: refresh
         run: python engine/tools/cloud_refresh.py --output "$GITHUB_WORKSPACE/site"
@@ -89,6 +101,17 @@ jobs:
         with:
           path: engine/data/research/*/runtime/*.joblib
           key: engine-models-${{ hashFiles('engine/data/research/*/runtime/*.json') }}
+      - name: Note the engine commit after the checkpoint
+        id: engine_after
+        if: ${{ always() && steps.refresh.outcome == 'success' }}
+        run: echo "sha=$(git -C engine rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Save the published data
+        if: ${{ always() && steps.refresh.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: engine/web/data
+          key: engine-web-data-${{ steps.engine_after.outputs.sha }}
       - name: Record daily publication activity
         working-directory: viewer
         run: |
