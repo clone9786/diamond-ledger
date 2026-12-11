@@ -35,6 +35,15 @@ jobs:
           cache-dependency-path: engine/requirements-ml.txt
       - run: >-
           python -m pip install --only-binary=:all: -r engine/requirements-ml.txt
+      # The engine keeps its model cache (data/research/*/runtime/*.joblib) out of
+      # Git. Restore the newest saved copy so unchanged models are reused rather
+      # than retrained; a miss only costs a retrain.
+      - name: Restore the model cache
+        uses: actions/cache/restore@v4
+        with:
+          path: engine/data/research/*/runtime/*.joblib
+          key: engine-models-${{ github.run_id }}
+          restore-keys: engine-models-
       - name: Compute and prepare the public data
         id: refresh
         run: python engine/tools/cloud_refresh.py --output "$GITHUB_WORKSPACE/site"
@@ -53,6 +62,23 @@ jobs:
         continue-on-error: true
         working-directory: engine
         run: python tools/cloud_checkpoint.py
+      # Keep the 4 newest untracked models per folder, then save the cache under a
+      # key built from the committed receipts, so a run that trained nothing new
+      # reuses the existing entry instead of uploading a copy.
+      - name: Trim the model cache
+        if: ${{ always() && steps.refresh.outcome == 'success' }}
+        working-directory: engine
+        run: |
+          for d in data/research/*/runtime; do
+            git ls-files --others --ignored --exclude-standard -- "$d" | grep '\.joblib$' | xargs -r ls -t | tail -n +5 | xargs -r rm --
+          done
+      - name: Save the model cache
+        if: ${{ always() && steps.refresh.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: engine/data/research/*/runtime/*.joblib
+          key: engine-models-${{ hashFiles('engine/data/research/*/runtime/*.json') }}
       - name: Record daily publication activity
         working-directory: viewer
         run: |
